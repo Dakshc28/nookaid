@@ -179,4 +179,28 @@ public class HelpRequestController {
     }
 
 
+    @PutMapping("/{id}/complete")
+    public ResponseEntity<HelpRequestResponse> completeRequest(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        String email = authentication.getName();
+
+        HelpRequest completedRequest =
+                helpRequestService.completeRequest(id, email);
+
+        HelpRequestResponse response = new HelpRequestResponse(
+                completedRequest.getId(),
+                completedRequest.getTitle(),
+                completedRequest.getDescription(),
+                completedRequest.getCategory(),
+                completedRequest.getStatus(),
+                completedRequest.getUser().getId(),
+                completedRequest.getUser().getName(),
+                completedRequest.getCreatedAt()
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
 }

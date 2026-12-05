@@ -9,6 +9,7 @@ import com.nookaid.repository.HelpRequestRepository;
 import com.nookaid.repository.UserRepository;
 
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.AccessDeniedException;
 
 @Service
 public class HelpRequestService {
@@ -134,5 +135,32 @@ public class HelpRequestService {
         return helpRequestRepository.findByUserId(user.getId());
     }
 
+
+    public HelpRequest completeRequest(Long id, String email) {
+
+        HelpRequest helpRequest = helpRequestRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Help request not found with ID: " + id
+                        ));
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User not found"));
+
+        if (!helpRequest.getUser().getId().equals(user.getId())) {
+            throw new AccessDeniedException(
+                    "You are not allowed to complete this request");
+        }
+
+        if (!"IN_PROGRESS".equals(helpRequest.getStatus())) {
+            throw new IllegalArgumentException(
+                    "Only IN_PROGRESS requests can be completed");
+        }
+
+        helpRequest.setStatus("COMPLETED");
+
+        return helpRequestRepository.save(helpRequest);
+    }
 
 }
