@@ -11,6 +11,7 @@ import com.nookaid.repository.UserRepository;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -100,6 +101,7 @@ public class HelpOfferService {
         return helpOfferRepository.findByHelperId(helper.getId());
     }
 
+    @Transactional
     public HelpOffer acceptOffer(Long offerId, String email) {
 
         HelpOffer offer = helpOfferRepository.findById(offerId)
@@ -127,12 +129,27 @@ public class HelpOfferService {
                     "This request is no longer open");
         }
 
+        // Accept the selected offer
         offer.setStatus("ACCEPTED");
+
+        // Move the request to IN_PROGRESS
         request.setStatus("IN_PROGRESS");
 
         helpRequestRepository.save(request);
+        helpOfferRepository.save(offer);
 
-        return helpOfferRepository.save(offer);
+        // Reject all other pending offers
+        List<HelpOffer> otherOffers =
+                helpOfferRepository.findByHelpRequestIdAndStatus(
+                        request.getId(), "PENDING");
+
+        for (HelpOffer otherOffer : otherOffers) {
+            otherOffer.setStatus("REJECTED");
+        }
+
+        helpOfferRepository.saveAll(otherOffers);
+
+        return offer;
     }
 
     public HelpOffer rejectOffer(Long offerId, String email) {

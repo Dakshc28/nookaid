@@ -12,4 +12,6 @@ public interface HelpOfferRepository extends JpaRepository<HelpOffer, Long> {
 
     List<HelpOffer> findByHelperId(Long helperId);
     boolean existsByHelpRequestIdAndHelperId(Long requestId, Long helperId);
+    List<HelpOffer> findByHelpRequestIdAndStatus(Long requestId, String status);
+
 }
